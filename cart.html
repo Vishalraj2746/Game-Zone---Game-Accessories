@@ -327,7 +327,7 @@
                         <span>Free</span>
                     </div>
                     <div class="summary-row">
-                        <span>Tax</span>
+                        <span>Tax (18% GST)</span>
                         <span id="tax">₹0</span>
                     </div>
                     <div class="summary-row total">
@@ -335,130 +335,175 @@
                         <span id="total">₹0</span>
                     </div>
                     <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+                    <button onclick="clearCart()"
+                        style="width:100%;margin-top:10px;padding:10px;background:transparent;border:1px solid rgba(220,53,69,0.4);color:#dc3545;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.3s;"
+                        onmouseover="this.style.background='rgba(220,53,69,0.1)'"
+                        onmouseout="this.style.background='transparent'">
+                        🗑️ Clear Cart
+                    </button>
                 </div>
             </div>
         </main>
     </div>
 
     <script>
-        // Cart functionality
-        let cart = [];
+    // Cart functionality
+    let cart = [];
 
-        // Initialize cart from localStorage
-        function initializeCart() {
-            const savedCart = localStorage.getItem('gamezone_cart');
-            if (savedCart) {
-                cart = JSON.parse(savedCart);
-            }
-            renderCart();
-            updateCartBadge();
-        }
+    // Initialize cart from localStorage
+    // Deduplicates by product id — never scrambles IDs
+    function initializeCart() {
+      const savedCart = localStorage.getItem('gamezone_cart');
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
+        // Merge duplicates: same id → add quantities
+        const merged = [];
+        parsed.forEach(item => {
+          const existing = merged.find(m => m.id === item.id);
+          if (existing) {
+            existing.quantity += (item.quantity || 1);
+          } else {
+            merged.push({ ...item, quantity: item.quantity || 1 });
+          }
+        });
+        cart = merged;
+        // Persist the cleaned version so stale duplicates are gone after first load
+        localStorage.setItem('gamezone_cart', JSON.stringify(cart));
+      }
+      renderCart();
+      updateCartBadge();
+    }
 
-        // Render cart items
-        function renderCart() {
-            const cartItemsContainer = document.getElementById('cartItems');
+    // Clear entire cart
+    function clearCart() {
+      if (!confirm('Clear your entire cart? This cannot be undone.')) return;
+      cart = [];
+      localStorage.setItem('gamezone_cart', JSON.stringify(cart));
+      renderCart();
+      updateCartBadge();
+    }
 
-            if (cart.length === 0) {
-                cartItemsContainer.innerHTML = `
-                    <div class="empty-cart">
-                        <div class="empty-cart-icon">🛒</div>
-                        <h2>Your cart is empty</h2>
-                        <p>Looks like you haven't added any items yet</p>
-                        <a href="index.html" class="continue-shopping">Continue Shopping</a>
-                    </div>
-                `;
-                updateSummary();
-                return;
-            }
+    // Render cart items
+    function renderCart() {
+      const cartItemsContainer = document.getElementById('cartItems');
 
-            cartItemsContainer.innerHTML = cart.map((item, index) => `
-                <div class="cart-item">
-                    <img src="${item.image || 'images/product-placeholder.jpg'}" alt="${item.name}" class="cart-item-image">
-                    <div class="cart-item-details">
-                        <div class="cart-item-name">${item.name}</div>
-                        <div class="cart-item-price">${item.price}</div>
-                        <div class="cart-item-quantity">
-                            <div class="quantity-controls">
-                                <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">−</button>
-                                <span class="quantity-display">${item.quantity}</span>
-                                <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
-                            </div>
-                            <button class="remove-item" onclick="removeItem(${index})">Remove</button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = `
+          <div class="empty-cart">
+            <div class="empty-cart-icon">🛒</div>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added any items yet</p>
+            <a href="index.html" class="continue-shopping">Continue Shopping</a>
+          </div>
+        `;
+        updateSummary();
+        return;
+      }
 
-            updateSummary();
-        }
+      const svgFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23121416'/%3E%3Crect x='20' y='20' width='60' height='60' rx='4' fill='none' stroke='%2300d4ff' stroke-width='1.5' opacity='0.4'/%3E%3Ctext x='50' y='57' text-anchor='middle' font-family='Inter,sans-serif' font-size='11' fill='%238e95a5'%3ENo Image%3C/text%3E%3C/svg%3E";
 
-        // Update item quantity
-        function updateQuantity(index, change) {
-            cart[index].quantity += change;
-            if (cart[index].quantity <= 0) {
-                removeItem(index);
-            } else {
-                saveCart();
-                renderCart();
-            }
-        }
+      cartItemsContainer.innerHTML = cart.map((item, index) => `
+        <div class="cart-item">
+          <img
+            src="${item.image || ''}"
+            alt="${item.name}"
+            class="cart-item-image"
+            data-pid="${item.id}"
+            onerror="
+              var el=this; el.onerror=null;
+              var pid=parseInt(el.getAttribute('data-pid'));
+              if(window.gameZoneData){
+                var p=window.gameZoneData.getProduct(pid);
+                if(p&&p.image){el.src=p.image;return;}
+              }
+              el.src='${svgFallback}';
+            "
+          >
+          <div class="cart-item-details">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">₹${parseCartPrice(item.price).toLocaleString('en-IN')}</div>
+            <div class="cart-item-quantity">
+              <div class="quantity-controls">
+                <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">−</button>
+                <span class="quantity-display">${item.quantity}</span>
+                <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+              </div>
+              <button class="remove-item" onclick="removeItem(${index})">Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
 
-        // Remove item from cart
-        function removeItem(index) {
-            cart.splice(index, 1);
-            saveCart();
-            renderCart();
-            updateCartBadge();
-        }
+      updateSummary();
+    }
 
-        // Save cart to localStorage
-        function saveCart() {
-            localStorage.setItem('gamezone_cart', JSON.stringify(cart));
-            updateCartBadge();
-        }
+    // Update item quantity — removes item when quantity reaches 0
+    function updateQuantity(index, change) {
+      const newQty = cart[index].quantity + change;
+      if (newQty <= 0) {
+        removeItem(index);
+      } else {
+        cart[index].quantity = newQty;
+        saveCart();
+        renderCart();
+      }
+    }
 
-        // Update cart badge
-        function updateCartBadge() {
-            const cartBadge = document.querySelector('.cart-badge');
-            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+    // Remove item from cart by index
+    function removeItem(index) {
+      cart.splice(index, 1);
+      saveCart();
+      renderCart();
+      updateCartBadge();
+    }
 
-            if (cartBadge) {
-                cartBadge.textContent = totalCount;
-                if (totalCount > 0) {
-                    cartBadge.style.display = 'inline-block';
-                } else {
-                    cartBadge.style.display = 'none';
-                }
-            }
-        }
+    // Save cart to localStorage and update badge
+    function saveCart() {
+      localStorage.setItem('gamezone_cart', JSON.stringify(cart));
+      updateCartBadge();
+    }
 
-        // Update order summary
-        function updateSummary() {
-            const subtotal = cart.reduce((sum, item) => {
-                const price = parseInt(item.price.replace('₹', '').replace(',', ''));
-                return sum + (price * item.quantity);
-            }, 0);
+    // Update cart badge — shows TOTAL QUANTITY, not number of unique items
+    function updateCartBadge() {
+      const cartBadge = document.querySelector('.cart-badge');
+      const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+      if (cartBadge) {
+        cartBadge.textContent = totalCount;
+        cartBadge.style.display = totalCount > 0 ? 'inline-block' : 'none';
+      }
+    }
 
-            const tax = Math.round(subtotal * 0.18); // 18% GST
-            const total = subtotal + tax;
+    // Parse price whether it's a number or a string like "₹6,549"
+    function parseCartPrice(price) {
+      if (typeof price === 'number') return price;
+      return parseInt(String(price).replace(/[₹,\s]/g, '')) || 0;
+    }
 
-            document.getElementById('subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
-            document.getElementById('tax').textContent = `₹${tax.toLocaleString('en-IN')}`;
-            document.getElementById('total').textContent = `₹${total.toLocaleString('en-IN')}`;
-        }
+    // Update order summary — uses discounted price × quantity for each item
+    function updateSummary() {
+      const subtotal = cart.reduce((sum, item) => {
+        return sum + (parseCartPrice(item.price) * (item.quantity || 1));
+      }, 0);
 
-        // Proceed to checkout
-        function proceedToCheckout() {
-            if (cart.length === 0) {
-                alert('Your cart is empty!');
-                return;
-            }
-            // You can redirect to a checkout page here
-            alert('Proceeding to checkout... (Checkout page to be implemented)');
-        }
+      const tax = Math.round(subtotal * 0.18); // 18% GST
+      const total = subtotal + tax;
 
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', initializeCart);
+      document.getElementById('subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      document.getElementById('tax').textContent = `₹${tax.toLocaleString('en-IN')}`;
+      document.getElementById('total').textContent = `₹${total.toLocaleString('en-IN')}`;
+    }
+
+    // Proceed to checkout
+    function proceedToCheckout() {
+      if (cart.length === 0) {
+        alert('Your cart is empty!');
+        return;
+      }
+      window.location.href = 'buy-now.html';
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', initializeCart);
     </script>
 </body>
 

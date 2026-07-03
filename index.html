@@ -142,25 +142,34 @@
 
 
 
-    <section class="grid" data-products-container>
-      <!-- Loading Spinner (hidden by default) -->
-      <div class="loading-spinner" style="display:none;">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <circle class="spinner-track" cx="50" cy="50" r="40" fill="none" stroke="rgba(0,212,255,0.2)"
-            stroke-width="6" />
-          <circle class="spinner-head" cx="50" cy="50" r="40" fill="none" stroke="url(#spinnerGradient)"
-            stroke-width="6" stroke-linecap="round" />
-          <defs>
-            <linearGradient id="spinnerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style="stop-color:#8b5cf6" />
-              <stop offset="100%" style="stop-color:#6d28d9" />
-            </linearGradient>
-          </defs>
-        </svg>
+    <div class="products-section-wrapper">
+      <div class="products-section-header">
+        <div>
+          <p class="products-section-eyebrow">— OUR COLLECTION</p>
+          <h2 class="products-section-title">Premium Gaming Gear</h2>
+        </div>
+        <p class="products-section-sub">Engineered for performance. Built for champions.</p>
       </div>
+      <section class="grid" data-products-container>
+        <!-- Loading Spinner (hidden by default) -->
+        <div class="loading-spinner" style="display:none;">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle class="spinner-track" cx="50" cy="50" r="40" fill="none" stroke="rgba(0,212,255,0.2)"
+              stroke-width="6" />
+            <circle class="spinner-head" cx="50" cy="50" r="40" fill="none" stroke="url(#spinnerGradient)"
+              stroke-width="6" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="spinnerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#8b5cf6" />
+                <stop offset="100%" style="stop-color:#6d28d9" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
 
-      <!-- Products will be dynamically loaded here directly -->
-    </section>
+        <!-- Products will be dynamically loaded here directly -->
+      </section>
+    </div>
 
     <!-- Buy Now Section (Modal) -->
     <div id="buyNowModal" class="buy-now-modal" style="display: none;">

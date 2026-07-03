@@ -1,92 +1,206 @@
 document.addEventListener('DOMContentLoaded', function () {
-  // Check admin access
-  checkAdminAccess();
-  
-  // Check login status
-  checkLoginStatus();
-  
-  // Reset product data to load new products (temporary fix)
-  if (localStorage.getItem('gamezone_products')) {
-    const existingProducts = JSON.parse(localStorage.getItem('gamezone_products'));
-    if (existingProducts.length < 10) {
-      localStorage.removeItem('gamezone_products');
-      console.log('Reset product data to load new products');
-    }
-  }
-  
-  // Load products from data manager
-  loadProducts();
-  
-  // Cart functionality - make cart global to persist across page loads
+
+  // ── State variables declared FIRST (before any function calls) ──
+  // Track wishlisted products
+  const wishlistedIds = new Set();
+
+  // All products store for filtering
+  let allProducts = [];
+  let activeCategory = 'all';
+  let activeSearch = '';
+
+  // Cart state
   if (!window.gamezoneCart) {
     window.gamezoneCart = [];
   }
   let cart = window.gamezoneCart;
   const cartBadge = document.querySelector('.cart-badge');
-  
+
+  // ── Initialise ──
+  checkAdminAccess();
+  checkLoginStatus();
+
+  // Reset product data if stale (< 10 items)
+  if (localStorage.getItem('gamezone_products')) {
+    const existingProducts = JSON.parse(localStorage.getItem('gamezone_products'));
+    if (existingProducts.length < 10) {
+      localStorage.removeItem('gamezone_products');
+    }
+  }
+
   // Load products from data manager
+  loadProducts();
+
+  // ── Internal helpers ──
   function loadProducts() {
     if (window.gameZoneData) {
       const products = window.gameZoneData.getProducts();
       renderProducts(products);
       setupDataChangeListener();
+    } else {
+      setTimeout(loadProducts, 100);
     }
   }
-  
+
+
   // Render products function
   function renderProducts(products) {
+    allProducts = products;
+    applyFilters();
+  }
+
+  // Apply search + category filters then render
+  function applyFilters() {
     const container = document.querySelector('.grid[data-products-container]');
     if (!container) return;
-    
-    // Remove existing products but keep loading spinner
-    const existingProducts = container.querySelectorAll('.card');
-    existingProducts.forEach(card => card.remove());
-    
-    // Add products directly to grid container
-    products.forEach(product => {
-      const priceInfo = window.gameZoneData.calculateFinalPrice(product);
-      const stockStatus = product.stock > 0 ? '' : '<div class="sold-out">Sold Out</div>';
 
-      
+    const query = activeSearch.toLowerCase();
+    const filtered = allProducts.filter(p => {
+      const matchCat = activeCategory === 'all' ||
+        (p.category || '').toLowerCase() === activeCategory.toLowerCase();
+      const matchSearch = !query ||
+        p.name.toLowerCase().includes(query) ||
+        (p.category || '').toLowerCase().includes(query) ||
+        (p.description || '').toLowerCase().includes(query);
+      return matchCat && matchSearch;
+    });
+
+    // Remove existing product cards, keep spinner
+    container.querySelectorAll('.card').forEach(c => c.remove());
+    container.querySelectorAll('.no-results-msg').forEach(e => e.remove());
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'no-results-msg';
+      empty.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0;font-size:1rem;';
+      empty.textContent = 'No products match your search.';
+      container.appendChild(empty);
+      return;
+    }
+
+    // Badge assignment — cycle through a few products
+    const badgeMap = { 1:'New', 2:'Best Seller', 3:'New', 5:'Best Seller', 7:'New', 10:'Best Seller', 15:'New' };
+
+    // Mock ratings for display
+    const ratings = [4.5, 4.8, 4.3, 4.7, 4.9, 4.6, 4.4, 4.8, 4.5, 4.7, 4.3, 4.9, 4.6, 4.4, 4.8, 4.5, 4.7, 4.2];
+    const reviewCounts = [128, 256, 94, 312, 487, 178, 63, 219, 145, 331, 87, 504, 223, 116, 389, 142, 267, 78];
+
+    filtered.forEach((product, index) => {
+      const priceInfo = window.gameZoneData.calculateFinalPrice(product);
+      const outOfStock = product.stock <= 0;
+      const badge = badgeMap[product.id] || null;
+      const rating = ratings[index % ratings.length];
+      const reviews = reviewCounts[index % reviewCounts.length];
+      const fullStars = Math.floor(rating);
+      const hasHalf = rating % 1 >= 0.5;
+      const isWishlisted = wishlistedIds.has(product.id);
+
+      // Build star HTML
+      let starsHtml = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= fullStars) starsHtml += '<span class="star star--full">★</span>';
+        else if (i === fullStars + 1 && hasHalf) starsHtml += '<span class="star star--half">★</span>';
+        else starsHtml += '<span class="star star--empty">★</span>';
+      }
+
       const productCard = document.createElement('div');
       productCard.className = 'card';
       productCard.setAttribute('data-product-id', product.id);
-      
+
       productCard.innerHTML = `
-        <div class="card-image">
-          <img src="${product.image}" alt="${product.name}">
-          ${stockStatus}
+        <div class="card-image-wrap">
+          ${badge ? `<span class="card-label-badge card-label-badge--${badge === 'New' ? 'new' : 'best'}">${badge}</span>` : ''}
+          ${priceInfo.finalPrice < product.originalPrice ? `<span class="card-discount-tag">-${priceInfo.discount}%</span>` : ''}
+          <button class="card-wishlist${isWishlisted ? ' card-wishlist--active' : ''}" data-id="${product.id}" aria-label="Wishlist">
+            <svg viewBox="0 0 24 24" fill="${isWishlisted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+          ${outOfStock ? '<div class="card-sold-out">Sold Out</div>' : ''}
+          <img src="${product.image}" alt="${product.name}" class="card-img" loading="lazy">
         </div>
-        <div class="card-content">
-          <div class="card-info-group">
-            <h4>${product.name}</h4>
-            <div class="price">
-              <span class="current-price product-price">₹${priceInfo.finalPrice.toLocaleString('en-IN')}</span>
-              ${priceInfo.finalPrice < product.originalPrice ? 
-                `<span class="original-price">₹${product.originalPrice.toLocaleString('en-IN')}</span>
-                 <span class="discount-badge">-${priceInfo.discount}%</span>` : ''}
-            </div>
+
+        <div class="card-body">
+          <p class="card-category">${(product.category || 'Gaming').toUpperCase()}</p>
+          <h4 class="card-name">${product.name}</h4>
+
+          <div class="card-rating">
+            <div class="stars">${starsHtml}</div>
+            <span class="card-rating-count">(${reviews})</span>
           </div>
-          <div class="card-actions-group">
-            <button class="btn add-to-cart" onclick="addToCart('${product.name}', ${priceInfo.finalPrice}, ${product.id})" 
-                    ${product.stock <= 0 ? 'disabled' : ''}>
-              ${product.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
-            </button>
-            <div class="button-row">
-              <button class="btn buy-now ${product.stock <= 0 ? 'disabled' : ''}" 
-                      onclick="buyNow(${product.id})" 
-                      ${product.stock <= 0 ? 'disabled' : ''}>
-                Buy Now
-              </button>
-              <button class="btn view-details" onclick="viewProductDetails(${product.id})">View Details</button>
+
+          <div class="card-price-row">
+            <span class="card-current-price product-price">₹${priceInfo.finalPrice.toLocaleString('en-IN')}</span>
+            ${priceInfo.finalPrice < product.originalPrice
+              ? `<span class="card-original-price">₹${product.originalPrice.toLocaleString('en-IN')}</span>`
+              : ''}
+          </div>
+
+          <div class="card-actions">
+
+            <!-- ROW 1: Square Cart icon + Buy Now -->
+            <div class="card-actions-row">
+
+              <!-- CART — square icon-only glow button -->
+              <div class="btn-wrapper btn-wrapper--cart-sq${outOfStock ? ' btn-wrapper--disabled' : ''}">
+                <button class="glow-btn glow-btn--sq add-to-cart"
+                  onclick="addToCart('${product.name}', ${priceInfo.finalPrice}, ${product.id})"
+                  aria-label="Add to cart"
+                  ${outOfStock ? 'disabled' : ''}>
+                  <svg class="glow-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- BUY NOW — primary wide glow button -->
+              <div class="btn-wrapper btn-wrapper--buy${outOfStock ? ' btn-wrapper--disabled' : ''}">
+                <button class="glow-btn glow-btn--buy buy-now-btn"
+                  onclick="buyNow(${product.id})"
+                  ${outOfStock ? 'disabled' : ''}>
+                  Buy Now
+                </button>
+              </div>
+
             </div>
+
+            <!-- ROW 2: View Details — full-width -->
+            <div class="btn-wrapper btn-wrapper--view">
+              <button class="glow-btn view-details"
+                onclick="viewProductDetails(${product.id})">
+                <svg class="glow-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                View Details
+              </button>
+            </div>
+
           </div>
         </div>
       `;
-      
+
+      // Wishlist toggle
+      productCard.querySelector('.card-wishlist').addEventListener('click', e => {
+        e.stopPropagation();
+        const btn = e.currentTarget;
+        const id = product.id;
+        if (wishlistedIds.has(id)) {
+          wishlistedIds.delete(id);
+          btn.classList.remove('card-wishlist--active');
+          btn.querySelector('svg').setAttribute('fill', 'none');
+        } else {
+          wishlistedIds.add(id);
+          btn.classList.add('card-wishlist--active');
+          btn.querySelector('svg').setAttribute('fill', 'currentColor');
+        }
+      });
+
       container.appendChild(productCard);
     });
   }
+
   
   // Setup data change listener
   function setupDataChangeListener() {
@@ -112,8 +226,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
   
-  // Make functions global
+  // Make functions global so onclick attributes work
   window.viewProductDetails = viewProductDetails;
+  window.renderProducts = renderProducts;
+  window.applyFilters = applyFilters;
   
   // Buy Now function - opens buy page
   function buyNow(productId) {
@@ -138,16 +254,25 @@ document.addEventListener('DOMContentLoaded', function () {
   // Make buyNow function global
   window.buyNow = buyNow;
   
-  // Initialize cart from localStorage
+  // Initialize cart from localStorage — deduplicates on load
   function initializeCart() {
     const savedCart = localStorage.getItem('gamezone_cart');
-    console.log('Saved cart from localStorage:', savedCart);
     if (savedCart) {
-      cart = JSON.parse(savedCart);
-      window.gamezoneCart = cart; // Update global reference
-      console.log('Parsed cart:', cart);
+      const parsed = JSON.parse(savedCart);
+      // Merge any duplicate IDs that may have been stored previously
+      const merged = [];
+      parsed.forEach(item => {
+        const existing = merged.find(m => m.id === item.id);
+        if (existing) {
+          existing.quantity += (item.quantity || 1);
+        } else {
+          merged.push({ ...item, quantity: item.quantity || 1 });
+        }
+      });
+      cart = merged;
+      window.gamezoneCart = cart;
+      localStorage.setItem('gamezone_cart', JSON.stringify(cart));
     } else {
-      console.log('No saved cart found, starting with empty cart');
       cart = [];
       window.gamezoneCart = cart;
     }
@@ -171,17 +296,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function addToCart(productName, price, productId) {
     // Always use the global cart reference
     cart = window.gamezoneCart;
-    console.log('Adding to cart:', productName, price, productId);
-    console.log('Current cart:', cart);
     
     // Check if item already exists in cart
-    const existingItemIndex = cart.findIndex(item => item.id === productId);
-    console.log('Existing item index:', existingItemIndex);
+    const existingItem = cart.find(item => item.id === productId);
     
-    if (existingItemIndex > -1) {
+    if (existingItem) {
       // Increment quantity if item exists
-      cart[existingItemIndex].quantity += 1;
-      console.log('Updated quantity for existing item:', cart[existingItemIndex].quantity);
+      existingItem.quantity += 1;
     } else {
       // Add new item if it doesn't exist
       const product = window.gameZoneData.getProduct(productId);
@@ -193,12 +314,10 @@ document.addEventListener('DOMContentLoaded', function () {
         image: product ? product.image : `images/${productName.toLowerCase().replace(/\s+/g, '-')}.jpg`
       };
       cart.push(newItem);
-      console.log('Added new item:', newItem);
     }
     
     // Update global reference
     window.gamezoneCart = cart;
-    console.log('Cart after addition:', cart);
     
     // Save to localStorage
     localStorage.setItem('gamezone_cart', JSON.stringify(cart));
@@ -207,6 +326,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // Show feedback to user
     showAddToCartFeedback(productName);
   }
+
+  // Expose addToCart globally for onclick attributes in dynamically created cards
+  window.addToCart = addToCart;
   
   // Show visual feedback when item is added to cart
   function showAddToCartFeedback(productName) {
@@ -250,49 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.location.href = `product.html?${params.toString()}`;
   }
 
-  // Add click event listeners to all add-to-cart and view-details buttons
-  function setupAddToCartButtons() {
-    const addToCartButtons = document.querySelectorAll('.add-to-cart');
-    addToCartButtons.forEach(button => {
-      button.addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        // Get product info from the card
-        const card = this.closest('.card');
-        const productName = card.querySelector('h4').textContent;
-        const priceElement = card.querySelector('.current-price');
-        const price = priceElement ? priceElement.textContent : '0';
-        
-        // Add to cart
-        addToCart(productName, price);
-        
-        // Add visual feedback to button
-        this.style.transform = 'scale(0.95)';
-        setTimeout(() => {
-          this.style.transform = 'scale(1)';
-        }, 100);
-      });
-    });
-
-    // Setup view-details buttons
-    const viewDetailsButtons = document.querySelectorAll('.view-details:not([disabled])');
-    viewDetailsButtons.forEach(button => {
-      button.addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        // Get product info from the card
-        const card = this.closest('.card');
-        const productName = card.querySelector('h4').textContent;
-        const priceElement = card.querySelector('.current-price');
-        const price = priceElement ? priceElement.textContent : '0';
-        const imageElement = card.querySelector('.card-image img');
-        const image = imageElement ? imageElement.src : 'images/product-placeholder.jpg';
-        
-        // Navigate to product page
-        viewDetails(productName, price, image);
-      });
-    });
-  }
+  // (setupAddToCartButtons removed — inline onclick handlers are the sole trigger)
   
   // Add CSS animations for feedback
   const style = document.createElement('style');
@@ -321,9 +401,8 @@ document.addEventListener('DOMContentLoaded', function () {
   `;
   document.head.appendChild(style);
   
-  // Initialize cart and setup buttons
+  // Initialize cart
   initializeCart();
-  setupAddToCartButtons();
 
   // Get all category elements
   const categories = document.querySelectorAll('.glow-category');
@@ -415,14 +494,25 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Category pill active state (shop navbar)
+  // Category pill active state + live filtering
   const shopCats = document.querySelectorAll('.shop-cat');
   shopCats.forEach(btn => {
     btn.addEventListener('click', function () {
       shopCats.forEach(b => b.classList.remove('active'));
       this.classList.add('active');
+      activeCategory = this.dataset.cat || 'all';
+      applyFilters();
     });
   });
+
+  // Wire search to live filtering
+  const searchInputLive = document.getElementById('searchInput');
+  if (searchInputLive) {
+    searchInputLive.addEventListener('input', function () {
+      activeSearch = this.value.trim();
+      applyFilters();
+    });
+  }
 
   const footerYear = document.getElementById('footerYear');
   if (footerYear) {

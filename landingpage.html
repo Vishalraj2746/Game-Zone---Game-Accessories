@@ -166,54 +166,7 @@
             transform: translateY(-1px);
         }
 
-        /* Navigation bar animated image ticker */
-        .nav-ticker {
-            display: flex;
-            align-items: center;
-            overflow: hidden;
-            width: 250px;
-            height: 40px;
-            margin: 0 25px;
-            position: relative;
-            mask-image: linear-gradient(to right, transparent, #fff 15%, #fff 85%, transparent);
-            -webkit-mask-image: linear-gradient(to right, transparent, #fff 15%, #fff 85%, transparent);
-        }
 
-        .ticker-track {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            width: max-content;
-            animation: scrollTicker 16s linear infinite;
-        }
-
-        /* Pause animation on hover */
-        .nav-ticker:hover .ticker-track {
-            animation-play-state: paused;
-        }
-
-        .ticker-track img {
-            height: 24px;
-            width: auto;
-            object-fit: contain;
-            filter: grayscale(100%) opacity(0.5);
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            cursor: pointer;
-        }
-
-        .ticker-track img:hover {
-            filter: grayscale(0%) opacity(1) drop-shadow(0 0 8px var(--accent));
-            transform: scale(1.2);
-        }
-
-        @keyframes scrollTicker {
-            0% {
-                transform: translateX(0);
-            }
-            100% {
-                transform: translateX(-50%);
-            }
-        }
 
         /* Floating Margin Elements */
         .left-dots {
@@ -1115,9 +1068,6 @@
         }
 
         @media (max-width: 992px) {
-            .nav-ticker {
-                display: none;
-            }
 
             .hero {
                 flex-direction: column;
@@ -1300,21 +1250,7 @@
                 <li><a href="#footer" class="nav-link">Contact</a></li>
             </ul>
 
-            <div class="nav-ticker">
-                <div class="ticker-track">
-                    <img src="images/ps5-controller.png" alt="Controller">
-                    <img src="images/gaming-monitor.png" alt="Monitor">
-                    <img src="images/gaming-speakers.png" alt="Speakers">
-                    <img src="images/gaming-webcam.png" alt="Webcam">
-                    <img src="images/hero_mouse_main.png" alt="Mouse">
-                    <!-- Duplicate for seamless looping -->
-                    <img src="images/ps5-controller.png" alt="Controller">
-                    <img src="images/gaming-monitor.png" alt="Monitor">
-                    <img src="images/gaming-speakers.png" alt="Speakers">
-                    <img src="images/gaming-webcam.png" alt="Webcam">
-                    <img src="images/hero_mouse_main.png" alt="Mouse">
-                </div>
-            </div>
+
 
             <div class="auth-buttons">
                 <a href="login.html" class="btn-login">Login</a>
