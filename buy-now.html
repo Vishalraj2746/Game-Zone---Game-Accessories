@@ -6,6 +6,15 @@
     <title>Buy Now - GameZone</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg: #0c0d0e;
+            --card: rgba(26, 28, 32, 0.95);
+            --accent: #00d4ff;
+            --accent-2: #0055ff;
+            --muted: #8e95a5;
+            --border: rgba(0, 212, 255, 0.1);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -14,7 +23,7 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            background: #0c0d0e;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -24,13 +33,14 @@
         }
 
         .buy-container {
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            background: rgba(26, 28, 32, 0.95);
             border-radius: 20px;
             padding: 40px;
             max-width: 500px;
             width: 100%;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 212, 255, 0.04);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            backdrop-filter: blur(16px);
         }
 
         .buy-header {
@@ -41,13 +51,13 @@
         .buy-header h1 {
             font-size: 1.8rem;
             margin-bottom: 8px;
-            background: linear-gradient(45deg, #00ff88, #00d9ff);
+            background: linear-gradient(45deg, var(--accent), var(--accent-2));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .buy-header p {
-            color: #888;
+            color: #8e95a5;
             font-size: 14px;
         }
 
@@ -56,8 +66,9 @@
             gap: 20px;
             margin-bottom: 30px;
             padding: 20px;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(0, 212, 255, 0.03);
             border-radius: 12px;
+            border: 1px solid rgba(0, 212, 255, 0.08);
         }
 
         .product-image {
@@ -76,19 +87,19 @@
         .product-price {
             font-size: 1.8rem;
             font-weight: 700;
-            color: #00ff88;
+            color: #00d4ff;
             margin-bottom: 5px;
         }
 
         .original-price {
             text-decoration: line-through;
-            color: #666;
+            color: #8e95a5;
             font-size: 1rem;
             margin-left: 10px;
         }
 
         .discount-badge {
-            background: #ff4757;
+            background: linear-gradient(135deg, #0055ff, #00d4ff);
             color: #fff;
             padding: 2px 8px;
             border-radius: 4px;
@@ -97,7 +108,7 @@
         }
 
         .stock-status {
-            color: #00ff88;
+            color: #00d4ff;
             font-size: 14px;
             margin-top: 8px;
         }
@@ -117,13 +128,13 @@
             align-items: center;
             gap: 0;
             width: fit-content;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(0, 212, 255, 0.2);
             border-radius: 8px;
             overflow: hidden;
         }
 
         .quantity-controls button {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(0, 212, 255, 0.08);
             border: none;
             color: #fff;
             width: 45px;
@@ -134,7 +145,7 @@
         }
 
         .quantity-controls button:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(0, 212, 255, 0.18);
         }
 
         .quantity-controls input {
@@ -149,24 +160,25 @@
         }
 
         .price-summary {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(0, 212, 255, 0.03);
             border-radius: 12px;
             padding: 20px;
             margin-bottom: 25px;
+            border: 1px solid rgba(0, 212, 255, 0.08);
         }
 
         .summary-row {
             display: flex;
             justify-content: space-between;
             margin-bottom: 12px;
-            color: #888;
+            color: #8e95a5;
             font-size: 14px;
         }
 
         .summary-row.total {
             margin-top: 15px;
             padding-top: 15px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
             font-size: 1.4rem;
             font-weight: 700;
             color: #fff;
@@ -174,8 +186,8 @@
 
         .buy-button {
             width: 100%;
-            background: linear-gradient(135deg, #00ff88 0%, #00d9ff 100%);
-            color: #071024;
+            background: linear-gradient(135deg, #00d4ff 0%, #0055ff 100%);
+            color: #fff;
             padding: 18px;
             font-size: 18px;
             font-weight: 700;
@@ -190,14 +202,14 @@
 
         .buy-button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.35);
         }
 
         .back-button {
             width: 100%;
             background: transparent;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            color: #fff;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            color: #8e95a5;
             padding: 14px;
             font-size: 14px;
             font-weight: 600;
@@ -207,8 +219,9 @@
         }
 
         .back-button:hover {
-            border-color: #00d9ff;
-            background: rgba(0, 212, 255, 0.1);
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.08);
+            color: #fff;
         }
 
         .no-product {
@@ -217,7 +230,7 @@
         }
 
         .no-product h2 {
-            color: #ff4757;
+            color: #00d4ff;
             margin-bottom: 20px;
         }
     </style>
@@ -282,142 +295,269 @@
     </div>
 
     <script>
-        let currentProduct = null;
-        let quantity = 1;
+        // ─── State ───────────────────────────────────────────────────────────
+        let checkoutItems = []; // array of { id, name, image, price, quantity }
+        let isCartFlow = false;  // true = came from cart, false = single Buy Now
 
-        // Load product from URL parameters or localStorage
-        function loadProduct() {
-            // Check URL parameters first
-            const urlParams = new URLSearchParams(window.location.search);
-            const productId = urlParams.get('id');
-            
-            if (productId && window.gameZoneData) {
-                currentProduct = window.gameZoneData.getProduct(parseInt(productId));
+        // ─── Helpers ─────────────────────────────────────────────────────────
+        function parsePrice(p) {
+            if (typeof p === 'number') return p;
+            return parseInt(String(p).replace(/[₹,\s]/g, '')) || 0;
+        }
+
+        function fmt(n) {
+            return '₹' + Math.round(n).toLocaleString('en-IN');
+        }
+
+        // ─── Load ─────────────────────────────────────────────────────────────
+        function loadCheckout() {
+            // Flow A: Cart → Checkout (checkoutItems key set by cart.html)
+            const cartCheckout = localStorage.getItem('checkoutItems');
+            if (cartCheckout) {
+                try {
+                    checkoutItems = JSON.parse(cartCheckout);
+                    isCartFlow = true;
+                    localStorage.removeItem('checkoutItems'); // consumed; don't re-load on refresh
+                } catch (e) { checkoutItems = []; }
             }
-            
-            // Fallback to localStorage
-            if (!currentProduct) {
-                const storedProduct = localStorage.getItem('buyNowProduct');
-                if (storedProduct) {
-                    currentProduct = JSON.parse(storedProduct);
+
+            // Flow B: Buy Now from product card (buyNowProduct key)
+            if (!isCartFlow || checkoutItems.length === 0) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const productId = urlParams.get('id');
+                let product = null;
+
+                if (productId && window.gameZoneData) {
+                    product = window.gameZoneData.getProduct(parseInt(productId));
+                }
+                if (!product) {
+                    const stored = localStorage.getItem('buyNowProduct');
+                    if (stored) {
+                        try { product = JSON.parse(stored); } catch (e) { product = null; }
+                    }
+                }
+                if (product) {
+                    // Normalise price (may have discount applied already)
+                    let price = parsePrice(product.price);
+                    if (product.hasOffer && product.discount) {
+                        price = Math.round(price * (1 - product.discount / 100));
+                    }
+                    checkoutItems = [{
+                        id: product.id || Date.now(),
+                        name: product.name,
+                        image: product.image || '',
+                        price: price,
+                        quantity: 1
+                    }];
+                    isCartFlow = false;
                 }
             }
 
-            if (currentProduct) {
-                displayProduct();
+            if (checkoutItems.length === 0) {
+                showEmpty();
             } else {
-                showNoProduct();
+                renderAll();
             }
         }
 
-        function displayProduct() {
-            document.getElementById('productDisplay').style.display = 'flex';
-            document.getElementById('buyControls').style.display = 'block';
-            document.getElementById('noProductMessage').style.display = 'none';
-
-            document.getElementById('productName').textContent = currentProduct.name;
-            document.getElementById('productImage').src = currentProduct.image || 'images/product-placeholder.jpg';
-            
-            // Calculate price
-            let finalPrice = currentProduct.price;
-            let originalPrice = currentProduct.originalPrice || currentProduct.price;
-            let discount = 0;
-
-            if (currentProduct.hasOffer && currentProduct.discount) {
-                discount = currentProduct.discount;
-                finalPrice = currentProduct.price * (1 - discount / 100);
-            }
-
-            document.getElementById('finalPrice').textContent = Math.round(finalPrice).toLocaleString('en-IN');
-            
-            if (discount > 0) {
-                document.getElementById('originalPriceDisplay').textContent = '₹' + originalPrice.toLocaleString('en-IN');
-                document.getElementById('originalPriceDisplay').style.display = 'inline';
-                document.getElementById('discountBadge').textContent = '-' + discount + '%';
-                document.getElementById('discountBadge').style.display = 'inline';
-            }
-
-            // Stock status
-            const stockStatus = document.getElementById('stockStatus');
-            if (currentProduct.stock <= 0) {
-                stockStatus.textContent = 'Out of Stock';
-                stockStatus.style.color = '#ff4757';
-                document.querySelector('.buy-button').disabled = true;
-                document.querySelector('.buy-button').textContent = 'Out of Stock';
-                document.querySelector('.buy-button').style.background = '#374151';
-            } else if (currentProduct.stock < 5) {
-                stockStatus.textContent = 'Only ' + currentProduct.stock + ' left!';
-                stockStatus.style.color = '#ffa502';
-            }
-
-            updatePriceSummary();
-        }
-
-        function showNoProduct() {
+        // ─── Show empty state ─────────────────────────────────────────────────
+        function showEmpty() {
             document.getElementById('productDisplay').style.display = 'none';
             document.getElementById('buyControls').style.display = 'none';
             document.getElementById('noProductMessage').style.display = 'block';
         }
 
-        function changeQuantity(delta) {
-            const newQty = quantity + delta;
-            if (newQty >= 1 && newQty <= 10 && newQty <= (currentProduct?.stock || 10)) {
-                quantity = newQty;
-                document.getElementById('quantity').value = quantity;
-                document.getElementById('qtyDisplay').textContent = quantity;
-                updatePriceSummary();
-            }
+        // ─── Render entire checkout ───────────────────────────────────────────
+        function renderAll() {
+            // Header subtitle
+            document.querySelector('.buy-header p').textContent =
+                isCartFlow
+                    ? `${checkoutItems.length} item${checkoutItems.length > 1 ? 's' : ''} from your cart`
+                    : 'Review and buy your gaming gear';
+
+            renderItems();
+            renderSummaryBlock();
+
+            document.getElementById('noProductMessage').style.display = 'none';
+            document.getElementById('productDisplay').style.display = 'block';
+            document.getElementById('buyControls').style.display = 'block';
         }
 
-        function updatePriceSummary() {
-            if (!currentProduct) return;
+        // ─── Render item list into #productDisplay ────────────────────────────
+        function renderItems() {
+            const container = document.getElementById('productDisplay');
+            container.style.display = 'block';
+            container.style.flexDirection = 'column';
+            container.style.gap = '16px';
 
-            let price = currentProduct.price;
-            if (currentProduct.hasOffer && currentProduct.discount) {
-                price = price * (1 - currentProduct.discount / 100);
-            }
-
-            const total = Math.round(price * quantity);
-            
-            document.getElementById('itemPrice').textContent = '₹' + Math.round(price).toLocaleString('en-IN');
-            document.getElementById('totalPrice').textContent = '₹' + total.toLocaleString('en-IN');
-        }
-
-        function completePurchase() {
-            if (!currentProduct || currentProduct.stock <= 0) {
-                alert('Product is out of stock!');
+            if (checkoutItems.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center;padding:20px;color:#8e95a5;">
+                        <div style="font-size:2rem;margin-bottom:10px;">🛒</div>
+                        <p>Your checkout is empty.</p>
+                        <button class="back-button" style="margin-top:16px;width:auto;padding:10px 24px;" onclick="goBack()">← Continue Shopping</button>
+                    </div>`;
+                document.getElementById('buyControls').style.display = 'none';
                 return;
             }
 
-            // Add to cart
-            const cart = JSON.parse(localStorage.getItem('gamezone_cart') || '[]');
-            
-            for (let i = 0; i < quantity; i++) {
-                cart.push({
-                    id: Date.now() + i,
-                    name: currentProduct.name,
-                    price: parseFloat(document.getElementById('finalPrice').textContent.replace(/,/g, '')),
-                    image: currentProduct.image,
-                    quantity: 1
-                });
-            }
-            
-            localStorage.setItem('gamezone_cart', JSON.stringify(cart));
-            
-            // Clear buy now product
-            localStorage.removeItem('buyNowProduct');
-            
-            // Show success and redirect
-            alert(`Successfully added ${quantity} x ${currentProduct.name} to cart!`);
-            window.location.href = 'cart.html';
+            container.innerHTML = checkoutItems.map((item, idx) => `
+                <div class="product-display" style="display:flex;margin-bottom:0;position:relative;" data-idx="${idx}">
+                    <img
+                        src="${item.image}"
+                        alt="${item.name}"
+                        class="product-image"
+                        onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22%3E%3Crect fill=%22%23121416%22 width=%22120%22 height=%22120%22/%3E%3Ctext x=%2260%22 y=%2268%22 text-anchor=%22middle%22 fill=%22%238e95a5%22 font-size=%2212%22%3ENo Image%3C/text%3E%3C/svg%3E'"
+                    >
+                    <div class="product-info" style="flex:1;">
+                        <h2 style="font-size:1rem;margin-bottom:6px;">${item.name}</h2>
+                        <div class="product-price" style="font-size:1.1rem;margin-bottom:8px;">
+                            ${fmt(item.price)}
+                        </div>
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <div class="quantity-controls" style="width:auto;">
+                                <button onclick="changeItemQty(${idx}, -1)">−</button>
+                                <input type="number" id="qty_${idx}" value="${item.quantity}" min="1" max="10" readonly
+                                    style="width:50px;height:36px;font-size:15px;">
+                                <button onclick="changeItemQty(${idx}, 1)">+</button>
+                            </div>
+                            <span style="color:#8e95a5;font-size:13px;">
+                                Subtotal: <strong style="color:#fff;" id="sub_${idx}">${fmt(item.price * item.quantity)}</strong>
+                            </span>
+                            <button onclick="removeCheckoutItem(${idx})"
+                                style="background:rgba(220,53,69,0.12);border:1px solid rgba(220,53,69,0.3);color:#dc3545;
+                                       padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;
+                                       transition:all 0.2s;"
+                                onmouseover="this.style.background='rgba(220,53,69,0.22)'"
+                                onmouseout="this.style.background='rgba(220,53,69,0.12)'">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
         }
 
+        // ─── Render order summary block into #buyControls ─────────────────────
+        function renderSummaryBlock() {
+            const ctrl = document.getElementById('buyControls');
+            ctrl.style.display = 'block';
+            ctrl.innerHTML = `
+                <div class="price-summary">
+                    <div class="summary-row">
+                        <span>Subtotal (${checkoutItems.reduce((s,i)=>s+i.quantity,0)} items)</span>
+                        <span id="co_subtotal">${fmt(calcSubtotal())}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span style="color:#00d4ff;">Free</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>GST (18%)</span>
+                        <span id="co_gst">${fmt(calcSubtotal() * 0.18)}</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Grand Total</span>
+                        <span id="co_grand">${fmt(calcGrandTotal())}</span>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="completePurchase()">
+                    ${isCartFlow ? '✓ Place Order' : 'Buy Now'}
+                </button>
+                <button class="back-button" onclick="goBack()">← Continue Shopping</button>
+            `;
+        }
+
+        // ─── Totals ───────────────────────────────────────────────────────────
+        function calcSubtotal() {
+            return checkoutItems.reduce((s, i) => s + (i.price * i.quantity), 0);
+        }
+        function calcGrandTotal() {
+            const sub = calcSubtotal();
+            return sub + Math.round(sub * 0.18);
+        }
+
+        // ─── Update summary numbers only (no full re-render) ─────────────────
+        function updateSummaryNumbers() {
+            const sub = calcSubtotal();
+            const gst = Math.round(sub * 0.18);
+            const grand = sub + gst;
+            const totalQty = checkoutItems.reduce((s, i) => s + i.quantity, 0);
+
+            const elSub = document.getElementById('co_subtotal');
+            const elGst = document.getElementById('co_gst');
+            const elGrand = document.getElementById('co_grand');
+            if (elSub) elSub.textContent = fmt(sub);
+            if (elGst) elGst.textContent = fmt(gst);
+            if (elGrand) elGrand.textContent = fmt(grand);
+
+            // Update subtotal label quantity count
+            const rows = document.querySelectorAll('#buyControls .summary-row');
+            if (rows[0]) {
+                rows[0].querySelector('span').textContent = `Subtotal (${totalQty} item${totalQty > 1 ? 's' : ''})`;
+            }
+        }
+
+        // ─── Per-item quantity change ─────────────────────────────────────────
+        function changeItemQty(idx, delta) {
+            const newQty = checkoutItems[idx].quantity + delta;
+            if (newQty < 1) return; // never go below 1
+            if (newQty > 10) return;
+            checkoutItems[idx].quantity = newQty;
+
+            // Update quantity input
+            const qInput = document.getElementById('qty_' + idx);
+            if (qInput) qInput.value = newQty;
+
+            // Update item subtotal
+            const subEl = document.getElementById('sub_' + idx);
+            if (subEl) subEl.textContent = fmt(checkoutItems[idx].price * newQty);
+
+            updateSummaryNumbers();
+        }
+
+        // ─── Remove item ──────────────────────────────────────────────────────
+        function removeCheckoutItem(idx) {
+            checkoutItems.splice(idx, 1);
+            if (checkoutItems.length === 0) {
+                // Show empty state inside productDisplay
+                renderItems();
+            } else {
+                renderItems();       // re-render items (indices have shifted)
+                updateSummaryNumbers();
+            }
+        }
+
+        // ─── Complete Purchase ────────────────────────────────────────────────
+        function completePurchase() {
+            if (checkoutItems.length === 0) {
+                alert('No items to purchase!');
+                return;
+            }
+
+            // If it's a cart checkout, remove purchased items from the cart
+            if (isCartFlow) {
+                const purchasedIds = new Set(checkoutItems.map(i => i.id));
+                const remaining = JSON.parse(localStorage.getItem('gamezone_cart') || '[]')
+                    .filter(i => !purchasedIds.has(i.id));
+                localStorage.setItem('gamezone_cart', JSON.stringify(remaining));
+            }
+
+            // Clear single buy now key
+            localStorage.removeItem('buyNowProduct');
+
+            const names = checkoutItems.map(i => `${i.quantity}× ${i.name}`).join(', ');
+            alert(`Order placed successfully!\n\n${names}\n\nGrand Total: ${fmt(calcGrandTotal())}`);
+            window.location.href = 'index.html';
+        }
+
+        // ─── Back ─────────────────────────────────────────────────────────────
         function goBack() {
             window.history.back();
         }
 
-        // Load product when page loads
-        document.addEventListener('DOMContentLoaded', loadProduct);
+        // ─── Init ─────────────────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', loadCheckout);
     </script>
     <script src="data-manager.js"></script>
 </body>

@@ -108,74 +108,58 @@ document.addEventListener('DOMContentLoaded', function () {
       productCard.setAttribute('data-product-id', product.id);
 
       productCard.innerHTML = `
-        <div class="card-image-wrap">
-          ${badge ? `<span class="card-label-badge card-label-badge--${badge === 'New' ? 'new' : 'best'}">${badge}</span>` : ''}
-          ${priceInfo.finalPrice < product.originalPrice ? `<span class="card-discount-tag">-${priceInfo.discount}%</span>` : ''}
-          <button class="card-wishlist${isWishlisted ? ' card-wishlist--active' : ''}" data-id="${product.id}" aria-label="Wishlist">
-            <svg viewBox="0 0 24 24" fill="${isWishlisted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-            </svg>
-          </button>
-          ${outOfStock ? '<div class="card-sold-out">Sold Out</div>' : ''}
-          <img src="${product.image}" alt="${product.name}" class="card-img" loading="lazy">
+        <div class="card-clickable" data-navigate-id="${product.id}">
+          <div class="card-image-wrap">
+            ${badge ? `<span class="card-label-badge card-label-badge--${badge === 'New' ? 'new' : 'best'}">${badge}</span>` : ''}
+            ${priceInfo.finalPrice < product.originalPrice ? `<span class="card-discount-tag">-${priceInfo.discount}%</span>` : ''}
+            <button class="card-wishlist${isWishlisted ? ' card-wishlist--active' : ''}" data-id="${product.id}" aria-label="Wishlist">
+              <svg viewBox="0 0 24 24" fill="${isWishlisted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </button>
+            ${outOfStock ? '<div class="card-sold-out">Sold Out</div>' : ''}
+            <img src="${product.image}" alt="${product.name}" class="card-img" loading="lazy">
+          </div>
+
+          <div class="card-body">
+            <p class="card-category">${(product.category || 'Gaming').toUpperCase()}</p>
+            <h4 class="card-name">${product.name}</h4>
+
+            <div class="card-rating">
+              <div class="stars">${starsHtml}</div>
+              <span class="card-rating-count">(${reviews})</span>
+            </div>
+
+            <div class="card-price-row">
+              <span class="card-current-price product-price">₹${priceInfo.finalPrice.toLocaleString('en-IN')}</span>
+              ${priceInfo.finalPrice < product.originalPrice
+                ? `<span class="card-original-price">₹${product.originalPrice.toLocaleString('en-IN')}</span>
+                   <span class="card-saving-badge">${priceInfo.discount}% off</span>`
+                : ''}
+            </div>
+          </div>
         </div>
 
-        <div class="card-body">
-          <p class="card-category">${(product.category || 'Gaming').toUpperCase()}</p>
-          <h4 class="card-name">${product.name}</h4>
+        <div class="card-actions">
+          <div class="card-actions-row">
 
-          <div class="card-rating">
-            <div class="stars">${starsHtml}</div>
-            <span class="card-rating-count">(${reviews})</span>
-          </div>
+            <!-- ADD TO CART — icon-only circle -->
+            <button class="gz-btn-cart add-to-cart"
+              onclick="addToCart('${product.name}', ${priceInfo.finalPrice}, ${product.id}); event.stopPropagation();"
+              aria-label="Add to cart"
+              ${outOfStock ? 'disabled' : ''}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+              </svg>
+            </button>
 
-          <div class="card-price-row">
-            <span class="card-current-price product-price">₹${priceInfo.finalPrice.toLocaleString('en-IN')}</span>
-            ${priceInfo.finalPrice < product.originalPrice
-              ? `<span class="card-original-price">₹${product.originalPrice.toLocaleString('en-IN')}</span>`
-              : ''}
-          </div>
-
-          <div class="card-actions">
-
-            <!-- ROW 1: Square Cart icon + Buy Now -->
-            <div class="card-actions-row">
-
-              <!-- CART — square icon-only glow button -->
-              <div class="btn-wrapper btn-wrapper--cart-sq${outOfStock ? ' btn-wrapper--disabled' : ''}">
-                <button class="glow-btn glow-btn--sq add-to-cart"
-                  onclick="addToCart('${product.name}', ${priceInfo.finalPrice}, ${product.id})"
-                  aria-label="Add to cart"
-                  ${outOfStock ? 'disabled' : ''}>
-                  <svg class="glow-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-                  </svg>
-                </button>
-              </div>
-
-              <!-- BUY NOW — primary wide glow button -->
-              <div class="btn-wrapper btn-wrapper--buy${outOfStock ? ' btn-wrapper--disabled' : ''}">
-                <button class="glow-btn glow-btn--buy buy-now-btn"
-                  onclick="buyNow(${product.id})"
-                  ${outOfStock ? 'disabled' : ''}>
-                  Buy Now
-                </button>
-              </div>
-
-            </div>
-
-            <!-- ROW 2: View Details — full-width -->
-            <div class="btn-wrapper btn-wrapper--view">
-              <button class="glow-btn view-details"
-                onclick="viewProductDetails(${product.id})">
-                <svg class="glow-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                  <circle cx="12" cy="12" r="3"/>
-                </svg>
-                View Details
-              </button>
-            </div>
+            <!-- BUY NOW — dark glass pill -->
+            <button class="gz-btn-buy buy-now-btn"
+              onclick="buyNow(${product.id}); event.stopPropagation();"
+              ${outOfStock ? 'disabled' : ''}>
+              Buy Now
+            </button>
 
           </div>
         </div>
@@ -196,6 +180,34 @@ document.addEventListener('DOMContentLoaded', function () {
           btn.querySelector('svg').setAttribute('fill', 'currentColor');
         }
       });
+
+      // Ripple effect on Add to Cart button
+      const cartBtn = productCard.querySelector('.gz-btn-cart');
+      if (cartBtn) {
+        cartBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const rect = this.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          ripple.className = 'gz-btn-ripple';
+          const size = Math.max(rect.width, rect.height) * 1.2;
+          ripple.style.cssText = `
+            width: ${size}px;
+            height: ${size}px;
+            left: ${e.clientX - rect.left - size / 2}px;
+            top: ${e.clientY - rect.top - size / 2}px;
+          `;
+          this.appendChild(ripple);
+          ripple.addEventListener('animationend', () => ripple.remove());
+        });
+      }
+
+      // Clickable card upper area → navigate to product details
+      const clickableArea = productCard.querySelector('.card-clickable');
+      if (clickableArea) {
+        clickableArea.addEventListener('click', () => {
+          viewProductDetails(product.id);
+        });
+      }
 
       container.appendChild(productCard);
     });
